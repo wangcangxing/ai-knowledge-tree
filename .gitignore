@@ -1,0 +1,18 @@
+# 归档与历史备份（仅本地留存，不入库）
+_archive/
+_backup-*/
+
+# Python 编译缓存与测试缓存
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 本地执行报告（只留本机，不入库）
+执行报告-*.md
+
+# 打包产物（只留本机，发布时上传 GitHub Release）
+release/
+
+# 临时产物
+*.tmp
+_tmp_*
