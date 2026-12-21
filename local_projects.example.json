@@ -1,0 +1,33 @@
+{
+  "base_dir": "<workspace>",
+  "project_configs": [
+    {
+      "project": "sample-app",
+      "expected_count": 0,
+      "prefix": "DEMO",
+      "slug": "demo",
+      "domain_id": "general_engineering",
+      "domain_name": "General Engineering",
+      "tech_id": "sample_stack",
+      "tech_name": "Sample Stack",
+      "categories": {
+        "general": {
+          "name": "General Pitfalls",
+          "keywords": [
+            "error",
+            "build",
+            "encoding",
+            "test",
+            "config"
+          ]
+        }
+      }
+    }
+  ],
+  "landmark_aliases": {},
+  "verify": {
+    "expected_domain_count": 1,
+    "expected_tech_stack_count": 1,
+    "expected_category_count": 1
+  }
+}

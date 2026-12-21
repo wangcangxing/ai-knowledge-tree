@@ -1,0 +1,4 @@
+pywebview>=4.0
+PyQt5>=5.15
+PyQtWebEngine>=5.15
+pyinstaller>=6.0
