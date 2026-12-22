@@ -1,0 +1,43 @@
+name: Release Portable SFX
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install desktop & build dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements-desktop.txt
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build & self-test portable SFX
+        run: |
+          python packaging/build_sfx.py
+          $sfx = Get-ChildItem -Path release -Filter "AITree-Portable-SFX.exe" -Recurse | Select-Object -First 1
+          if (-not $sfx) { throw "AITree-Portable-SFX.exe not found" }
+          $p = Start-Process -FilePath $sfx.FullName -ArgumentList "--selftest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "SFX selftest failed with exit code $($p.ExitCode)" }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/dist-*/AITree-Portable-SFX.exe
+            release/dist-*/LICENSE.txt
+            release/dist-*/README.txt
+            release/dist-*/SHA256SUMS.txt
+          generate_release_notes: true

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Check tracked files for personal paths
+        shell: python
+        run: |
+          import pathlib
+          import subprocess
+          import sys
+
+          needles = [
+              "D:" + chr(92) + "program",
+              "D:" + "/program",
+              "231" + "06",
+          ]
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\x00")
+          hits = []
+          for raw_path in tracked:
+              if not raw_path:
+                  continue
+              path = pathlib.Path(raw_path.decode("utf-8"))
+              if not path.is_file():
+                  continue
+              data = path.read_bytes()
+              text = data.decode("utf-8", errors="ignore")
+              for needle in needles:
+                  if needle.lower() in text.lower():
+                      hits.append(f"{path.as_posix()}: {needle}")
+          if hits:
+              print("Personal path/identifier found in tracked files:", file=sys.stderr)
+              for h in hits:
+                  print(f"  - {h}", file=sys.stderr)
+              sys.exit(1)
+          print(f"Scanned {len([p for p in tracked if p])} tracked files: clean.")
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
